@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文章详情 · 我的技术博客</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <h1 class="site-title"><a href="./index.html">我的技术博客</a></h1>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./index.html">← 返回列表</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <p class="back-row"><a href="./index.html">← 返回文章列表</a></p>
+    <article id="article-root" class="article-detail" aria-live="polite"></article>
+  </main>
+
+  <footer class="site-footer">纯静态页面 · 数据来自 articles.js</footer>
+
+  <script src="./articles.js"></script>
+  <script>
+    (function () {
+      var root = document.getElementById("article-root");
+      var params = new URLSearchParams(window.location.search);
+      var rawId = params.get("id");
+      var articles = window.ARTICLES || [];
+      var id = rawId == null || rawId === "" ? NaN : Number(rawId);
+      var post = articles.find(function (a) {
+        return Number(a.id) === id;
+      });
+
+      if (!post) {
+        document.title = "未找到文章 · 我的技术博客";
+        root.innerHTML =
+          '<h1>未找到该文章</h1>' +
+          '<p class="article-meta">请检查链接中的 id 参数，或返回列表浏览全部文章。</p>' +
+          '<p><a href="./index.html">返回文章列表</a></p>';
+        return;
+      }
+
+      document.title = post.title + " · 我的技术博客";
+      root.innerHTML =
+        "<h1>" +
+        escapeHtml(post.title) +
+        "</h1>" +
+        '<p class="article-meta">发布于 ' +
+        escapeHtml(post.date) +
+        "</p>" +
+        '<div class="article-body">' +
+        post.content +
+        "</div>" +
+        '<p style="margin-top:1.75rem"><a href="./index.html">← 返回文章列表</a></p>';
+
+      function escapeHtml(text) {
+        var div = document.createElement("div");
+        div.textContent = text == null ? "" : String(text);
+        return div.innerHTML;
+      }
+    })();
+  </script>
+</body>
+</html>

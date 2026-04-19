@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的技术博客</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <h1 class="site-title"><a href="./index.html">我的技术博客</a></h1>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./index.html">文章列表</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h2 class="page-heading">最新文章</h2>
+    <ul id="article-list" class="article-list" aria-live="polite"></ul>
+  </main>
+
+  <footer class="site-footer">纯静态页面 · 数据来自 articles.js</footer>
+
+  <script src="./articles.js"></script>
+  <script>
+    (function () {
+      var listEl = document.getElementById("article-list");
+      var articles = window.ARTICLES || [];
+
+      if (!articles.length) {
+        listEl.outerHTML =
+          '<p class="empty-state" role="status">暂无文章。</p>';
+        return;
+      }
+
+      var sorted = articles.slice().sort(function (a, b) {
+        return String(b.date).localeCompare(String(a.date));
+      });
+
+      sorted.forEach(function (post) {
+        var li = document.createElement("li");
+        li.className = "article-card";
+        li.innerHTML =
+          '<h3 class="article-card__title"><a href="./article.html?id=' +
+          encodeURIComponent(post.id) +
+          '">' +
+          escapeHtml(post.title) +
+          "</a></h3>" +
+          '<p class="article-card__meta">' +
+          escapeHtml(post.date) +
+          "</p>" +
+          '<p class="article-card__summary">' +
+          escapeHtml(post.summary) +
+          "</p>" +
+          '<a class="article-card__read-more" href="./article.html?id=' +
+          encodeURIComponent(post.id) +
+          '">阅读更多</a>';
+        listEl.appendChild(li);
+      });
+
+      function escapeHtml(text) {
+        var div = document.createElement("div");
+        div.textContent = text == null ? "" : String(text);
+        return div.innerHTML;
+      }
+    })();
+  </script>
+</body>
+</html>
